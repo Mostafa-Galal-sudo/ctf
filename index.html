@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF RE & Pwn Workflow</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            dark: '#0a0a0c',
+                            panel: '#111116',
+                            border: '#1f2937',
+                            green: '#00ff41',
+                            greenGlow: 'rgba(0, 255, 65, 0.2)',
+                            text: '#a1a1aa',
+                            heading: '#ffffff'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0a0a0c;
+            color: #a1a1aa;
+        }
+        /* Custom Scrollbar for Cyberpunk feel */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0c; }
+        ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00ff41; }
+        
+        .code-inline {
+            background-color: #1f2937;
+            color: #00ff41;
+            padding: 0.1rem 0.4rem;
+            border-radius: 0.25rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875em;
+        }
+        
+        .glass-panel {
+            background: rgba(17, 17, 22, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #1f2937;
+        }
+        
+        .nav-link.active {
+            color: #00ff41;
+            border-left: 2px solid #00ff41;
+            background: rgba(0, 255, 65, 0.05);
+        }
+    </style>
+</head>
+<body class="antialiased flex h-screen overflow-hidden">
+
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-btn" class="md:hidden fixed top-4 right-4 z-50 text-cyber-green bg-cyber-panel p-2 rounded border border-cyber-border">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="w-64 glass-panel h-full flex-shrink-0 flex flex-col transition-transform transform -translate-x-full md:translate-x-0 fixed md:relative z-40">
+        <div class="p-6 border-b border-cyber-border">
+            <h1 class="text-2xl font-bold text-cyber-heading font-mono flex items-center gap-2">
+                <i class="fas fa-flag text-cyber-green"></i> CTF<span class="text-cyber-green">Workflow</span>
+            </h1>
+            <p class="text-xs mt-2 text-cyber-text">RE & Pwn Playbook</p>
+        </div>
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 font-mono text-sm">
+                <li><a href="#prep" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-terminal w-5"></i> Preparation</a></li>
+                <li><a href="#re-workflow" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-microchip w-5"></i> RE Workflow</a></li>
+                <li><a href="#pwn-workflow" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-bomb w-5"></i> Pwn Workflow</a></li>
+                <li><a href="#adv-pwn" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-skull-crossbones w-5"></i> Adv. Exploit</a></li>
+                <li><a href="#management" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-clock w-5"></i> Time & Learning</a></li>
+                <li><a href="#tips" class="nav-link block px-6 py-3 text-cyber-text hover:text-cyber-green hover:bg-gray-800 transition-colors"><i class="fas fa-lightbulb w-5"></i> Final Tips</a></li>
+            </ul>
+        </nav>
+        <div class="p-4 border-t border-cyber-border text-xs text-center text-gray-500">
+            Hack the Planet 🌍
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-cyber-dark relative" id="main-content">
+        <div class="max-w-4xl mx-auto px-6 py-12 md:px-12 space-y-16">
+
+            <!-- Header -->
+            <header class="space-y-4">
+                <div class="inline-block px-3 py-1 rounded-full border border-cyber-green text-cyber-green text-xs font-mono mb-4">
+                    v1.0.0 // Standard Operating Procedure
+                </div>
+                <h1 class="text-4xl md:text-5xl font-bold text-cyber-heading">Capture-The-Flag (CTF)<br><span class="text-cyber-green">Reverse-Engineering & Pwn</span></h1>
+                <p class="text-lg leading-relaxed mt-4">A comprehensive workflow, methodology, and cheat sheet for tackling RE and Binary Exploitation challenges under competition time pressure.</p>
+            </header>
+
+            <!-- Preparation Section -->
+            <section id="prep" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-server text-cyber-green"></i> Preparation – Tools, Environment & Mindset
+                </h2>
+                <p class="mb-4">Before starting a CTF, make sure you have a reliable environment and understand the time‑pressure dynamics of a competition:</p>
+                <ul class="space-y-4 list-none">
+                    <li class="flex gap-3"><i class="fas fa-angle-right text-cyber-green mt-1"></i> <div><strong>Set up a VM</strong> (Kali Linux/Parrot OS) with binary‑analysis tools pre‑installed. Tools you will use often include <span class="code-inline">file</span>, <span class="code-inline">strings</span>, <span class="code-inline">readelf</span>, <span class="code-inline">checksec</span>, <span class="code-inline">ltrace</span>, <span class="code-inline">strace</span>, <span class="code-inline">objdump</span>, <strong>Ghidra</strong>, <strong>IDA Free</strong>, <strong>radare2</strong>, <strong>gdb/GEF</strong>, <strong>pwntools</strong>, <strong>ROPgadget</strong>, and <strong>one_gadget</strong>. <br><span class="text-cyber-green">Reliability Upgrade:</span> Also install <strong>Docker</strong> (to precisely replicate remote remote environments), <strong>seccomp-tools</strong>, <strong>pwninit</strong>, and automated solving frameworks like <strong>angr</strong> and <strong>z3</strong>.</div></li>
+                    <li class="flex gap-3"><i class="fas fa-angle-right text-cyber-green mt-1"></i> <div><strong>Familiarise yourself</strong> with the tools before the competition. Reflare’s CTF guide emphasises that tool unfamiliarity can be stressful; get comfortable with their help commands and tutorials ahead of time.</div></li>
+                    <li class="flex gap-3"><i class="fas fa-angle-right text-cyber-green mt-1"></i> <div><strong>Plan your time.</strong> Scan all challenges at the start, start with categories you are comfortable with, and set a time limit (e.g., 30–45 minutes) per challenge. If progress stalls, move on and return later.</div></li>
+                    <li class="flex gap-3"><i class="fas fa-angle-right text-cyber-green mt-1"></i> <div><strong>Take notes.</strong> Document everything—challenge description, hypotheses, commands run, attempts. Notes become a knowledge base.</div></li>
+                    <li class="flex gap-3"><i class="fas fa-angle-right text-cyber-green mt-1"></i> <div><strong>Collaborate.</strong> Share findings in a collaborative document and assign challenges based on strengths.</div></li>
+                </ul>
+            </section>
+
+            <!-- RE Workflow Section -->
+            <section id="re-workflow" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-microchip text-cyber-green"></i> Workflow for Reverse‑Engineering
+                </h2>
+                
+                <div class="space-y-8">
+                    <!-- Step 1 -->
+                    <div class="bg-cyber-panel p-6 rounded-lg border border-cyber-border">
+                        <h3 class="text-xl font-bold text-white mb-4"><span class="text-cyber-green mr-2">1.</span> Initial Static Analysis</h3>
+                        <ul class="space-y-3">
+                            <li><strong>Identify file type:</strong> Use <span class="code-inline">file</span> to determine ELF (Linux), PE (Windows). Check architecture, endianness, and linking.</li>
+                            <li><strong>Extract strings:</strong> Run <span class="code-inline">strings</span> and grep for keywords. Pro tip: Use <span class="code-inline">strings -n 8</span> to find longer strings.</li>
+                            <li><strong>Inspect headers:</strong> <span class="code-inline">readelf -h</span> and <span class="code-inline">readelf -l</span> reveal entry points and segments.</li>
+                            <li><strong>Assess protections:</strong> Run <span class="code-inline">checksec</span> for canaries, NX, PIE, and RELRO.</li>
+                            <li><strong>Check for Packers:</strong> High entropy or missing imports often mean the binary is packed. Try <span class="code-inline">upx -d binary</span> or prepare to find the Original Entry Point (OEP) dynamically in a debugger.</li>
+                            <li><strong>Quick triage:</strong> Run <span class="code-inline">./binary</span> to observe behaviour and inputs.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-cyber-panel p-6 rounded-lg border border-cyber-border">
+                        <h3 class="text-xl font-bold text-white mb-4"><span class="text-cyber-green mr-2">2.</span> Disassembly & Decompilation</h3>
+                        <p class="mb-4">Load the binary into a disassembler/decompiler:</p>
+                        <div class="grid md:grid-cols-3 gap-4 mb-4">
+                            <div class="bg-gray-900 p-3 rounded border border-gray-700">
+                                <strong class="text-white block mb-1">Ghidra</strong>
+                                <span class="text-sm">Auto Analyze, locate <span class="code-inline">main</span>, check <span class="code-inline">strcmp</span>, press F5 for pseudocode.</span>
+                            </div>
+                            <div class="bg-gray-900 p-3 rounded border border-gray-700">
+                                <strong class="text-white block mb-1">IDA Free</strong>
+                                <span class="text-sm">F5 for pseudocode, <span class="code-inline">X</span> for cross‑references, <span class="code-inline">N</span> to rename vars.</span>
+                            </div>
+                            <div class="bg-gray-900 p-3 rounded border border-gray-700">
+                                <strong class="text-white block mb-1">radare2</strong>
+                                <span class="text-sm"><span class="code-inline">r2 binary</span>, <span class="code-inline">aaa</span>, <span class="code-inline">afl</span>, <span class="code-inline">pdf @main</span>, and <span class="code-inline">VV</span> for visual mode.</span>
+                            </div>
+                        </div>
+                        <ul class="space-y-3">
+                            <li><strong>Understand control flow:</strong> Identify input handlers (<span class="code-inline">scanf</span>, <span class="code-inline">gets</span>) and checks. Watch for obfuscation.</li>
+                            <li><strong>Reconstruct algorithms:</strong> Translate custom ciphers into Python/C. Or patch the binary (e.g., change <span class="code-inline">jnz</span> to <span class="code-inline">nop</span> / <span class="code-inline">0x90</span>).</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-cyber-panel p-6 rounded-lg border border-cyber-border">
+                        <h3 class="text-xl font-bold text-white mb-4"><span class="text-cyber-green mr-2">3.</span> Dynamic Analysis</h3>
+                        <ul class="space-y-3">
+                            <li><strong>Debugger (gdb/GEF/pwndbg):</strong> <span class="code-inline">b main</span>, <span class="code-inline">r arg1</span>, <span class="code-inline">n</span> (next), <span class="code-inline">s</span> (step), <span class="code-inline">c</span> (continue).</li>
+                            <li><strong>Inspect Memory:</strong> <span class="code-inline">info registers</span>, <span class="code-inline">x/s $rdi</span> (string at ptr), <span class="code-inline">x/10x $rsp</span> (stack). Search: <span class="code-inline">find 0x0, 0xffffffff, "flag"</span>.</li>
+                            <li><strong>Trace calls:</strong> <span class="code-inline">ltrace ./binary</span> (library calls) and <span class="code-inline">strace ./binary</span> (system calls).</li>
+                            <li><strong>Anti‑debugging:</strong> If <span class="code-inline">ptrace</span> is used, patch the binary to bypass.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="bg-cyber-panel p-6 rounded-lg border border-cyber-border border-l-4 border-l-cyber-green">
+                        <h3 class="text-xl font-bold text-white mb-2"><span class="text-cyber-green mr-2">4.</span> Solve & Extract the Flag</h3>
+                        <p class="text-sm mb-3">Bypass conditional checks, automate brute-forcing via Python scripts, test thoroughly in GDB, and perform the final execution to retrieve the flag.</p>
+                        <ul class="space-y-2 text-sm border-t border-gray-700 pt-3">
+                            <li><strong>Automated Solving:</strong> If the flag verification algorithm uses complex mathematics, use SMT solvers like <strong>Z3</strong> or symbolic execution engines like <strong>angr</strong> to mathematically solve for the correct input.</li>
+                            <li><strong>Patching:</strong> Sometimes it's much faster to patch out a conditional check (e.g., change <span class="code-inline">JZ</span> to <span class="code-inline">JMP</span>) using a hex editor or Ghidra and let the binary decode the flag for you.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pwn Workflow Section -->
+            <section id="pwn-workflow" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-bomb text-red-500"></i> Workflow for Pwn (Binary Exploitation)
+                </h2>
+
+                <div class="space-y-8">
+                    <!-- Step 1 & Table -->
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-4"><span class="text-cyber-green mr-2">1.</span> Reconnaissance & Protections</h3>
+                        <p class="mb-4">Run <span class="code-inline">checksec binary</span>. Understanding mitigations dictates your exploit strategy:</p>
+                        
+                        <div class="overflow-x-auto rounded-lg border border-cyber-border mb-6">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-800 text-white font-mono">
+                                    <tr>
+                                        <th class="p-3 border-b border-gray-700">Protection</th>
+                                        <th class="p-3 border-b border-gray-700">Purpose</th>
+                                        <th class="p-3 border-b border-gray-700">Typical Bypass</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-cyber-panel divide-y divide-gray-800">
+                                    <tr class="hover:bg-gray-800/50">
+                                        <td class="p-3 font-bold text-red-400">NX</td>
+                                        <td class="p-3 text-gray-400">Stack non‑executable; stops shellcode</td>
+                                        <td class="p-3 font-mono text-cyber-green">Return‑Oriented Programming (ROP)</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-800/50">
+                                        <td class="p-3 font-bold text-yellow-400">ASLR</td>
+                                        <td class="p-3 text-gray-400">Randomises libc, heap, stack addresses</td>
+                                        <td class="p-3 font-mono text-cyber-green">Leak an address + compute offsets</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-800/50">
+                                        <td class="p-3 font-bold text-blue-400">PIE</td>
+                                        <td class="p-3 text-gray-400">Randomises binary base address</td>
+                                        <td class="p-3 font-mono text-cyber-green">Leak a binary address (e.g., GOT)</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-800/50">
+                                        <td class="p-3 font-bold text-purple-400">Canary</td>
+                                        <td class="p-3 text-gray-400">Stack cookie to detect overflows</td>
+                                        <td class="p-3 font-mono text-cyber-green">Leak canary & include in payload</td>
+                                    </tr>
+                                    <tr class="hover:bg-gray-800/50">
+                                        <td class="p-3 font-bold text-orange-400">RELRO</td>
+                                        <td class="p-3 text-gray-400">Protects Global Offset Table (GOT)</td>
+                                        <td class="p-3 font-mono text-cyber-green">ret2plt or ret2libc (if full RELRO)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <ul class="space-y-2">
+                            <li><i class="fas fa-caret-right text-cyber-green"></i> <strong>Basic Info:</strong> <span class="code-inline">file</span>, <span class="code-inline">ldd</span>.</li>
+                            <li><i class="fas fa-caret-right text-cyber-green"></i> <strong>Trace:</strong> <span class="code-inline">ltrace</span>, <span class="code-inline">strace</span> to find vulnerable funcs (<span class="code-inline">gets</span>, <span class="code-inline">printf</span>).</li>
+                            <li><i class="fas fa-caret-right text-cyber-green"></i> <strong>Identify Bug:</strong> Buffer overflow, format string, heap overflow, UAF.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div>
+                        <h3 class="text-xl font-bold text-white mb-3"><span class="text-cyber-green mr-2">2.</span> Buffer Overflow Exploitation</h3>
+                        <ul class="space-y-4">
+                            <li><strong>Determine offset:</strong> Use <span class="code-inline">cyclic 200</span>. On crash, compute offset with <span class="code-inline">cyclic -l 0x6161616a</span>.</li>
+                            <li><strong>Basic exploit:</strong> With <span class="code-inline">pwntools</span>: <span class="code-inline">process('./binary')</span> -> send <span class="code-inline">[offset] + [return_addr]</span> -> interactive mode.</li>
+                            <li><strong>ROP Chains:</strong> Find gadgets via <span class="code-inline">ROPgadget --binary binary</span> or <span class="code-inline">ropper</span>. Example logic: Call <span class="code-inline">puts</span> to leak GOT -> compute libc base -> call <span class="code-inline">system('/bin/sh')</span>.</li>
+                            <li><strong>Shellcode:</strong> If NX disabled, use <span class="code-inline">pwntools.shellcraft.sh()</span>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Step 3 & 4 -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-gray-900 p-5 rounded border border-gray-700">
+                            <h3 class="text-lg font-bold text-white mb-3"><span class="text-cyber-green mr-2">3.</span> Format String</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li><strong>Leak:</strong> Print stack pointers using <span class="code-inline">%p</span> or <span class="code-inline">%x</span>.</li>
+                                <li><strong>Write:</strong> Use <span class="code-inline">%n</span> or <span class="code-inline">%hhn</span> to write byte counts to memory.</li>
+                                <li><strong>Tool:</strong> <span class="code-inline">pwntools.fmtstr_payload</span> automates payload generation.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-gray-900 p-5 rounded border border-gray-700">
+                            <h3 class="text-lg font-bold text-white mb-3"><span class="text-cyber-green mr-2">4.</span> GDB/GEF Usage</h3>
+                            <ul class="space-y-2 text-sm">
+                                <li>Break after <span class="code-inline">gets/scanf</span>.</li>
+                                <li><span class="code-inline">vmmap</span>: View memory layout.</li>
+                                <li><span class="code-inline">telescope $rsp</span>: Inspect stack.</li>
+                                <li>Local to Remote: Change <span class="code-inline">process()</span> to <span class="code-inline">remote('IP', port)</span>.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Advanced Exploitation & Troubleshooting Section -->
+            <section id="adv-pwn" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-skull-crossbones text-purple-500"></i> Advanced Exploitation & Troubleshooting
+                </h2>
+                
+                <div class="space-y-6">
+                    <!-- Heap Exploit -->
+                    <div class="bg-cyber-panel p-5 rounded border border-cyber-border">
+                        <h3 class="text-lg font-bold text-white mb-2">Heap Exploitation</h3>
+                        <p class="text-sm mb-2">When stack overflows aren't possible, look at dynamic memory (<span class="code-inline">malloc</span> / <span class="code-inline">free</span>):</p>
+                        <ul class="space-y-2 text-sm list-disc pl-5">
+                            <li><strong>Use-After-Free (UAF):</strong> A pointer is used after it has been freed. Exploit by reallocating the chunk to overwrite function pointers.</li>
+                            <li><strong>Double Free & Tcache Poisoning:</strong> Freeing the same chunk twice allows corruption of the linked list (fd/bk pointers), enabling arbitrary memory writes.</li>
+                            <li><strong>Debugging:</strong> Use GEF's <span class="code-inline">heap chunks</span> or <span class="code-inline">vis_heap_chunks</span> to reliably visualize chunk metadata and track corruption.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Seccomp -->
+                    <div class="bg-cyber-panel p-5 rounded border border-cyber-border">
+                        <h3 class="text-lg font-bold text-white mb-2">Seccomp & Sandbox Escapes</h3>
+                        <p class="text-sm mb-2">If <span class="code-inline">system('/bin/sh')</span> fails or returns <em>"Bad system call"</em>, the binary is likely sandboxed.</p>
+                        <ul class="space-y-2 text-sm list-disc pl-5">
+                            <li>Run <span class="code-inline">seccomp-tools dump ./binary</span> to view exactly which syscalls are allowed.</li>
+                            <li><strong>Bypass:</strong> If <span class="code-inline">execve</span> is blocked, build an <strong>ORW (Open-Read-Write)</strong> ROP chain: <span class="code-inline">open('flag.txt')</span> -> <span class="code-inline">read(fd, buffer)</span> -> <span class="code-inline">write(1, buffer)</span>.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Troubleshooting "Works Locally, Fails Remotely" -->
+                    <div class="bg-red-900/10 p-5 rounded border border-red-500/30">
+                        <h3 class="text-lg font-bold text-red-400 mb-2"><i class="fas fa-exclamation-triangle"></i> Works Locally, Fails Remotely?</h3>
+                        <p class="text-sm mb-2 text-gray-300">The most common CTF frustration. Check these immediately:</p>
+                        <ul class="space-y-2 text-sm list-disc pl-5">
+                            <li><strong>Stack Alignment (The 16-byte rule):</strong> 64-bit Ubuntu requires the stack (<span class="code-inline">rsp</span>) to be 16-byte aligned before calling functions like <span class="code-inline">system()</span>. If your exploit segfaults at <span class="code-inline">do_system+1094</span>, add an extra <span class="code-inline">ret</span> gadget to your ROP chain right before calling the function.</li>
+                            <li><strong>Libc Version Mismatch:</strong> Remote servers often use different <span class="code-inline">libc</span> versions, meaning offsets will differ. Use the tool <strong>pwninit</strong> to automatically patch your local binary to use the server's provided <span class="code-inline">libc.so.6</span> and <span class="code-inline">ld.so</span>.</li>
+                            <li><strong>Buffering Issues:</strong> Interactive network streams might delay output. Ensure you use <span class="code-inline">p.recvuntil()</span> correctly instead of relying on unreliable <span class="code-inline">time.sleep()</span>.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Time Management Section -->
+            <section id="management" class="scroll-mt-10">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-clock text-cyber-green"></i> Managing Time & Continuous Learning
+                </h2>
+                <div class="flex flex-col md:flex-row gap-6">
+                    <div class="flex-1 space-y-4">
+                        <p><strong class="text-white">Limit rabbit holes:</strong> Time-boxed attempts (30–45 minutes) help you avoid spending the entire contest on a single challenge.</p>
+                        <p><strong class="text-white">Divide and conquer:</strong> Distribute challenges according to skills and cross-check work.</p>
+                        <p><strong class="text-white">Keep learning:</strong> Read write-ups from other teams post-CTF to discover new techniques.</p>
+                        <p><strong class="text-white">Develop a roadmap:</strong> Plan regular practice on platforms like HackTheBox, TryHackMe, or picoCTF.</p>
+                    </div>
+                    <div class="w-full md:w-64 bg-cyber-panel p-6 rounded flex items-center justify-center border border-gray-700 text-center">
+                        <div>
+                            <i class="fas fa-infinity text-4xl text-gray-600 mb-2"></i>
+                            <p class="font-mono text-sm">CTFs are marathons,<br>not sprints.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Final Tips Section -->
+            <section id="tips" class="scroll-mt-10 pb-20">
+                <h2 class="text-2xl font-bold text-cyber-heading border-b border-cyber-border pb-2 mb-6 flex items-center gap-2">
+                    <i class="fas fa-lightbulb text-cyber-green"></i> Final Tips for Game Day
+                </h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-gray-800/50 p-4 border-l-2 border-cyber-green rounded-r">
+                        <strong>Warm up:</strong> Solve a quick practice challenge in the morning to get into the hacking mindset.
+                    </div>
+                    <div class="bg-gray-800/50 p-4 border-l-2 border-cyber-green rounded-r">
+                        <strong>Stay organised:</strong> Create a directory per challenge; save binary, notes, and scripts together.
+                    </div>
+                    <div class="bg-gray-800/50 p-4 border-l-2 border-cyber-green rounded-r">
+                        <strong>Version control:</strong> Commit your exploit scripts so you can revert breaking changes.
+                    </div>
+                    <div class="bg-gray-800/50 p-4 border-l-2 border-cyber-green rounded-r">
+                        <strong>Stay healthy:</strong> Take short breaks, monitor the scoreboard, drink water, and avoid fatigue!
+                    </div>
+                </div>
+                
+                <div class="mt-12 text-center p-8 bg-cyber-panel border border-cyber-green rounded-lg shadow-[0_0_15px_rgba(0,255,65,0.1)]">
+                    <h3 class="text-2xl font-mono font-bold text-white mb-2">Good luck, and <span class="text-cyber-green">Happy Hacking!</span></h3>
+                    <p class="text-sm">May your shells be interactive and your flags be plentiful.</p>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Mobile Menu Toggle
+        const btn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+
+        btn.addEventListener('click', () => {
+            sidebar.classList.toggle('-translate-x-full');
+            const icon = btn.querySelector('i');
+            if(sidebar.classList.contains('-translate-x-full')) {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            } else {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            }
+        });
+
+        // Close sidebar on link click (mobile)
+        const navLinks = document.querySelectorAll('.nav-link');
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if(window.innerWidth < 768) {
+                    sidebar.classList.add('-translate-x-full');
+                    btn.querySelector('i').classList.remove('fa-times');
+                    btn.querySelector('i').classList.add('fa-bars');
+                }
+            });
+        });
+
+        // Active state update on scroll
+        const mainContent = document.getElementById('main-content');
+        const sections = document.querySelectorAll('section');
+        
+        mainContent.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (mainContent.scrollTop >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(current)) {
+                    link.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
